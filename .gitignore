@@ -1,0 +1,22 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+
+# salida generada de graphify (contiene rutas locales absolutas)
+graphify-out/
+
+# configuración local de herramientas
+.claude/
+
+# variables de entorno
+.env*
+!.env.example
+
+# grabaciones temporales de la demo
+docs/video-tmp/
+
+# informes de Playwright
+playwright-report/
+test-results/

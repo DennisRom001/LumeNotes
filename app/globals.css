@@ -1,0 +1,271 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --accent: #2e9e6b;
+  --accent-fg: #ffffff;
+  /* Relleno con texto encima y texto sobre superficie: el acento puro no contrasta lo suficiente. */
+  --accent-strong: color-mix(in oklab, var(--accent) 84%, black);
+  --accent-ink: color-mix(in oklab, var(--accent) 76%, black);
+  --bg: #eceee9;
+  --surface: #ffffff;
+  --surface-2: #f1f1ec;
+  --card: #faf9f5;
+  --line: #dbdcd4;
+  --fg: #1d1e1b;
+  --muted: #65665f;
+  --grid: #c9ccc3;
+  --edge: #9a9c93;
+  --ok: #2e9e6b;
+  --warn: #e3a02f;
+  --shadow: 0 1px 2px rgb(40 42 34 / 0.06), 0 4px 12px rgb(40 42 34 / 0.08);
+  --shadow-lg: 0 2px 6px rgb(40 42 34 / 0.07), 0 20px 48px rgb(40 42 34 / 0.18);
+  color-scheme: light;
+}
+
+.dark {
+  --accent-ink: color-mix(in oklab, var(--accent) 74%, white);
+  --bg: #1a1a18;
+  --surface: #282724;
+  --surface-2: #33322e;
+  --card: #242320;
+  --line: #3e3c37;
+  --fg: #f0eee8;
+  --muted: #aaa69b;
+  --grid: #3a3934;
+  --edge: #747168;
+  --ok: #46b983;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 24px 56px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --background-color-accent: var(--accent-strong);
+  --text-color-accent: var(--accent-ink);
+  --color-accent-soft: color-mix(in oklab, var(--accent) 13%, transparent);
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-sans);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 28%, transparent);
+}
+
+/* ---------- Fondos del lienzo ---------- */
+.canvas-dots {
+  background-image: radial-gradient(circle, var(--grid) 1.1px, transparent 1.3px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-position: calc(var(--grid-size) / -2) calc(var(--grid-size) / -2);
+}
+/* Marcas de guía: una cruz cada 8 celdas, sobre líneas muy tenues. */
+.canvas-lines {
+  --guide: calc(var(--grid-size) * 8);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cpath d='M80 68v24M68 80h24' stroke='%2385877c' stroke-opacity='.38'/%3E%3C/svg%3E"),
+    linear-gradient(to right, color-mix(in oklab, var(--grid) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--grid) 45%, transparent) 1px, transparent 1px);
+  background-size: var(--guide) var(--guide);
+  background-position: calc(var(--guide) / -2) calc(var(--guide) / -2), 0 0, 0 0;
+}
+
+/* ---------- Papel (post-its) y tintes (grupos) ---------- */
+/* --head es la franja superior de las notas; --paper, el cuerpo del post-it. */
+.paper-yellow { --paper: #fcf5e4; --tint: #d99a1c; --head: #f5e2b8; --head-fg: #49390f; }
+.paper-pink   { --paper: #fcedf0; --tint: #d9587f; --head: #f3cfd8; --head-fg: #5a2433; }
+.paper-blue   { --paper: #ebf2fa; --tint: #3a7bbf; --head: #cddff0; --head-fg: #1d3a56; }
+.paper-green  { --paper: #eaf5ee; --tint: #2e9e6b; --head: #cbe7d6; --head-fg: #184a31; }
+.paper-purple { --paper: #f3eefb; --tint: #8c64d6; --head: #ddd1f1; --head-fg: #3b2a5e; }
+.paper-gray   { --paper: #f3f2ee; --tint: #85847b; --head: #dddcd5; --head-fg: #383731; }
+.dark .paper-yellow { --paper: #332d1f; --head: #5e4d26; --head-fg: #f9e8c2; }
+.dark .paper-pink   { --paper: #35262b; --head: #613644; --head-fg: #f9dbe3; }
+.dark .paper-blue   { --paper: #222d38; --head: #314d69; --head-fg: #d9e8f7; }
+.dark .paper-green  { --paper: #223029; --head: #2d5741; --head-fg: #d4f0e0; }
+.dark .paper-purple { --paper: #2c2638; --head: #4c3d6b; --head-fg: #e7def8; }
+.dark .paper-gray   { --paper: #2c2b28; --head: #474540; --head-fg: #eceae4; }
+
+/* ---------- Franja de color de cada tipo de bloque ---------- */
+.head-heading  { --head: #5b5d55; --head-fg: #ffffff; }
+.head-links    { --head: #2c3e50; --head-fg: #ffffff; }
+.head-todo     { --head: #2b5b84; --head-fg: #ffffff; }
+.head-note     { --head: #f5e2b8; --head-fg: #49390f; }
+.head-flow     { --head: #2e9e6b; --head-fg: #ffffff; }
+.head-database { --head: #43464a; --head-fg: #ffffff; }
+.head-group    { --head: #dddcd5; --head-fg: #383731; }
+.dark .head-links    { --head: #3a5066; }
+.dark .head-todo     { --head: #2f638f; }
+.dark .head-note     { --head: #5e4d26; --head-fg: #f9e8c2; }
+.dark .head-flow     { --head: #29895e; }
+.dark .head-database { --head: #4d4f52; }
+.dark .head-group    { --head: #474540; --head-fg: #eceae4; }
+.block-head { background: var(--head); color: var(--head-fg); }
+
+.group-tint {
+  background: color-mix(in oklab, var(--tint) 6%, transparent);
+  border-color: color-mix(in oklab, var(--tint) 28%, transparent);
+}
+
+/* ---------- Texto enriquecido ---------- */
+.rte { outline: none; word-break: break-word; }
+.rte ul { list-style: disc; padding-left: 1.2em; margin: 0.25em 0; }
+.rte ol { list-style: decimal; padding-left: 1.4em; margin: 0.25em 0; }
+.rte li { margin: 0.1em 0; }
+.rte a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; }
+.rte:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* ---------- Animaciones ---------- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.96) translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.anim-fade-up { animation: fade-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-pop { animation: pop-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-fade { animation: fade-in 0.2s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Asa de redimensionado visible al pasar el mouse */
+.corner-handle {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid color-mix(in oklab, var(--muted) 60%, transparent);
+  border-bottom: 2px solid color-mix(in oklab, var(--muted) 60%, transparent);
+  border-bottom-right-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.block-item:hover .corner-handle,
+.block-item.is-selected .corner-handle { opacity: 1; }
+
+/* Scrollbars discretas */
+.thin-scroll { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+/* ---------- Diagramas de flujo (React Flow) ---------- */
+.fn-green  { background: color-mix(in oklab, var(--ok) 13%, var(--surface)); border-color: color-mix(in oklab, var(--ok) 60%, var(--surface)); }
+.fn-action { background: var(--card); border-color: color-mix(in oklab, var(--edge) 55%, var(--surface)); }
+.fn-amber  { background: color-mix(in oklab, var(--warn) 18%, var(--surface)); border-color: color-mix(in oklab, var(--warn) 55%, var(--surface)); }
+.fn-gray   { background: var(--surface); border-color: var(--line); color: var(--fg); }
+.fn-amber-shape {
+  fill: color-mix(in oklab, var(--warn) 20%, var(--surface));
+  stroke: color-mix(in oklab, var(--warn) 75%, var(--surface));
+  stroke-width: 1.5;
+  filter: drop-shadow(0 2px 5px rgb(60 45 10 / 0.12));
+}
+.fn-amber-shape.fn-amber-selected { stroke: var(--accent); stroke-width: 2.5; }
+
+.lume-flow.react-flow,
+.lume-flow.react-flow.dark {
+  --xy-background-color-default: transparent;
+  --xy-background-pattern-dots-color-default: var(--grid);
+  --xy-background-pattern-cross-color-default: var(--grid);
+  --xy-edge-stroke-default: var(--edge);
+  --xy-node-color-default: var(--fg);
+  --xy-attribution-background-color-default: transparent;
+  background: transparent;
+  color: var(--fg);
+}
+.lume-flow .react-flow__node { font-family: var(--font-sans); }
+.lume-flow .react-flow__attribution { opacity: 0.45; }
+
+.lume-flow .react-flow__handle.flow-handle {
+  width: 9px;
+  height: 9px;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.lume-flow .react-flow__node:hover .flow-handle,
+.lume-flow .react-flow__node.selected .flow-handle,
+.lume-flow.react-flow .connectingfrom,
+.lume-flow .react-flow__handle.connectingto { opacity: 1; }
+.lume-flow .react-flow__handle.flow-handle:hover { transform: translate(-50%, -50%) scale(1.35); }
+.lume-flow .react-flow__handle-top.flow-handle:hover,
+.lume-flow .react-flow__handle-bottom.flow-handle:hover { transform: translate(-50%, var(--tw-translate-y, 0)) scale(1.35); }
+.flow-connecting .react-flow__node { cursor: crosshair; }
+
+/* ---------- Vínculos internos [[Sección]] ---------- */
+.rte a[data-section] {
+  padding: 0.1em 0.4em;
+  border-radius: 0.4em;
+  background: color-mix(in oklab, var(--warn) 26%, transparent);
+  color: color-mix(in oklab, var(--warn) 30%, var(--fg));
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.rte a[data-section]:hover { background: color-mix(in oklab, var(--ok) 28%, transparent); }
+.rte a[data-section]::before { content: "[["; opacity: 0.5; }
+.rte a[data-section]::after { content: "]]"; opacity: 0.5; }
+.rte a[data-section].is-broken { background: var(--surface-2); color: var(--muted); text-decoration: line-through; cursor: default; }
+
+/* Sliders: pista propia, porque la nativa se oscurece según el acento. */
+.lume-range {
+  appearance: none;
+  height: 16px;
+  background: linear-gradient(var(--edge), var(--edge)) center / 100% 5px no-repeat;
+  border-radius: 99px;
+  cursor: pointer;
+}
+.lume-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+.lume-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--edge);
+}
