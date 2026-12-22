@@ -10,6 +10,10 @@
   A hybrid, local-first workspace: free canvas, document pages and flow diagrams in one place, with a <em>Tactile Workspace</em> look.
 </p>
 
+<p align="center">
+  <a href="https://lumenotes-nine.vercel.app/"><strong>🚀 Live Demo</strong></a>
+</p>
+
 ## Demo
 
 [![LumeNotes demo](docs/demo.gif)](docs/demo.mp4)
@@ -132,6 +136,8 @@ npm start
 ## Deployment
 
 ### Vercel
+
+The live instance runs at [lumenotes-nine.vercel.app](https://lumenotes-nine.vercel.app/). To deploy your own copy:
 
 1. Push the repository to GitHub.
 2. In [Vercel](https://vercel.com/new), import the repository.
