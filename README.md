@@ -182,4 +182,4 @@ Importing **replaces** the current workspace; it does not merge the two.
 
 ## License
 
-No license has been chosen yet. Until a `LICENSE` file is added, all rights are reserved.
+LumeNotes is released under the [MIT License](LICENSE).

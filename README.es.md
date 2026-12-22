@@ -180,4 +180,4 @@ Importar **reemplaza** el espacio actual; no combina los dos.
 
 ## Licencia
 
-Todavía no se ha elegido una licencia. Mientras no exista un archivo `LICENSE`, todos los derechos están reservados.
+LumeNotes se distribuye bajo la [Licencia MIT](LICENSE).
