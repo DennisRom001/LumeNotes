@@ -83,7 +83,7 @@ function SectionRow({
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: section.id });
   const [editing, setEditing] = useState(false);
-  const [picker, setPicker] = useState<DOMRect | null>(null);
+  const [picker, setPicker] = useState<HTMLElement | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const Icon = getIcon(section.icon);
   const quick = [section.icon, ...QUICK_ICONS.filter((i) => i !== section.icon)].slice(0, 6);
@@ -154,7 +154,7 @@ function SectionRow({
         <button
           type="button"
           title="Más iconos"
-          onClick={(e) => setPicker(e.currentTarget.getBoundingClientRect())}
+          onClick={(e) => setPicker(e.currentTarget)}
           className="ml-0.5 grid size-8 place-items-center rounded-lg border border-line text-muted transition hover:text-fg"
         >
           <Plus size={15} />
