@@ -112,7 +112,7 @@ function flowToMarkdown(sec: Section): string {
     const b = ids.get(e.target);
     if (!a || !b) continue;
     if (e.kind === "note") lines.push(`  ${a} -.- ${b}`);
-    else lines.push(`  ${a} -->${e.label ? `|${q(m(e.label))}|` : ""} ${b}`);
+    else lines.push(`  ${a} ${e.kind === "dashed" ? "-.->" : "-->"}${e.label ? `|${q(m(e.label))}|` : ""} ${b}`);
   }
   lines.push("  classDef note fill:#f4f4f5,stroke:#a1a1aa,stroke-dasharray:3 3", "```");
   return [esc(flow.description), lines.join("\n")].filter(Boolean).join("\n\n");

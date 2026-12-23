@@ -130,7 +130,11 @@ function FlowEditor({ section }: { section: Section & { flow: NonNullable<Sectio
 
   // Vista para PMs: oculta las notas y sus conectores.
   const shownNodes = useMemo(() => nodes.map((n) => (n.type === "note" ? { ...n, hidden: !showTech } : n)), [nodes, showTech]);
-  const shownEdges = useMemo(() => edges.map((e) => (e.data?.kind === "note" ? { ...e, hidden: !showTech } : e)), [edges, showTech]);
+  // También las que llegan a una nota con otro trazo (posible en archivos importados): apuntarían a la nada.
+  const shownEdges = useMemo(() => {
+    const notes = new Set(nodes.filter((n) => n.type === "note").map((n) => n.id));
+    return edges.map((e) => (e.data?.kind === "note" || notes.has(e.source) || notes.has(e.target) ? { ...e, hidden: !showTech } : e));
+  }, [nodes, edges, showTech]);
 
   const makeEdge = useCallback(
     (source: string, target: string, current: RFEdge[], targetType?: string): RFEdge | null => {

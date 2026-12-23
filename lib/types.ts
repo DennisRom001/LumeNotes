@@ -120,13 +120,15 @@ export interface FlowNode {
   data: FlowNodeData;
 }
 
+export type FlowEdgeKind = "flow" | "dashed" | "note";
+
 export interface FlowEdge {
   id: string;
   source: string;
   target: string;
   label?: string;
-  /** "note" = línea punteada hacia una nota técnica. */
-  kind?: "flow" | "note";
+  /** "flow" = continua; "dashed" = discontinua; "note" = punteada hacia una nota técnica. */
+  kind?: FlowEdgeKind;
 }
 
 export interface FlowData {

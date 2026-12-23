@@ -119,7 +119,7 @@ function parseFlowEdge(e: unknown): FlowEdge | null {
   return {
     ...(e as unknown as FlowEdge),
     label: typeof e.label === "string" ? e.label : undefined,
-    kind: e.kind === "note" || e.kind === "flow" ? e.kind : undefined,
+    kind: e.kind === "note" || e.kind === "dashed" || e.kind === "flow" ? e.kind : undefined,
   };
 }
 

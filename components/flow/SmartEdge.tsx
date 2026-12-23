@@ -4,11 +4,12 @@ import {
   BaseEdge, EdgeLabelRenderer, getSmoothStepPath, useInternalNode, useReactFlow,
   type Edge, type EdgeProps, type InternalNode,
 } from "@xyflow/react";
+import type { FlowEdgeKind } from "@/lib/types";
 import { cx } from "@/lib/utils";
 import { useFlowUI } from "./context";
 import { connectRects, isNegativeExit, type Rect } from "./geometry";
 
-export type RFEdge = Edge<{ kind: "flow" | "note" }>;
+export type RFEdge = Edge<{ kind: FlowEdgeKind }>;
 
 function rectOf(n: InternalNode): Rect {
   const { x, y } = n.internals.positionAbsolute;
@@ -51,7 +52,7 @@ export default function SmartEdge({ id, source, target, label, data, selected }:
         style={{
           stroke: selected ? "var(--accent-ink)" : color,
           strokeWidth: selected ? 2.6 : 1.7,
-          strokeDasharray: isNote ? "3 4" : undefined,
+          strokeDasharray: isNote ? "3 4" : data?.kind === "dashed" ? "7 5" : undefined,
         }}
         interactionWidth={22}
       />

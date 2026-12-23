@@ -1,5 +1,5 @@
 import { FLOW_NODE_TYPES, isObj, parseFlowNode } from "./store";
-import type { FlowEdge, FlowNode, Section } from "./types";
+import type { FlowEdge, FlowEdgeKind, FlowNode, Section } from "./types";
 import { downloadFile, slugOf, uid } from "./utils";
 
 export const FLOW_FILE_VERSION = 1;
@@ -44,7 +44,7 @@ export function exportFlowJson(section: Section, api: FlowEditorApi) {
     subtitle: section.flow?.description ?? "",
     showTech,
     nodes,
-    // Mismo formato que React Flow. El trazo sale de `data.kind` (continuo o punteado) y de la etiqueta.
+    // Mismo formato que React Flow. El trazo sale de `data.kind` (flow, dashed o note) y de la etiqueta.
     edges: edges.map(({ id, source, target, label, kind }) => ({
       id, source, target, ...sides[id], label: label ?? "", type: "smart", data: { kind: kind ?? "flow" },
     })),
@@ -66,6 +66,31 @@ function parseViewport(v: unknown): FlowViewport | undefined {
   return isObj(v) && isNum(v.x) && isNum(v.y) && isNum(v.zoom) && v.zoom > 0 ? { x: v.x, y: v.y, zoom: v.zoom } : undefined;
 }
 
+// Nombres habituales en otras herramientas; al importar pasan a los de LumeNotes.
+const NODE_ALIASES = new Map<unknown, { type: FlowNode["type"]; variant?: "start" | "end" }>([
+  ["start", { type: "terminal", variant: "start" }],
+  ["end", { type: "terminal", variant: "end" }],
+  ["process", { type: "action" }],
+]);
+const EDGE_KINDS = new Map<unknown, FlowEdgeKind>([
+  ["flow", "flow"],
+  ["solid", "flow"],
+  ["dashed", "dashed"],
+  ["note", "note"],
+]);
+
+function isDashed(style: unknown): boolean {
+  const dash = isObj(style) ? style.strokeDasharray : undefined;
+  // "0" y "none" son la forma de CSS de pedir una línea continua.
+  return typeof dash === "number" ? dash > 0 : typeof dash === "string" && !["", "0", "none"].includes(dash.trim());
+}
+
+/** Vista guardada en el archivo; `undefined` si no la indica, para conservar la que esté activa. */
+function parseShowTech(raw: Record<string, unknown>): boolean | undefined {
+  if (typeof raw.showTech === "boolean") return raw.showTech;
+  return raw.view === "dev" ? true : raw.view === "simple" ? false : undefined;
+}
+
 /** Valida el archivo completo antes de tocar nada: o se importa entero o se rechaza con el motivo. */
 export async function readFlowFile(file: File) {
   if (file.size > MAX_BYTES) fail("El archivo supera los 5 MB.");
@@ -84,11 +109,16 @@ export async function readFlowFile(file: File) {
   const nodes = raw.nodes.map((n: unknown, i): FlowNode => {
     const at = `El nodo ${i + 1}`;
     if (!isObj(n) || !isId(n.id)) return fail(`${at} no tiene un «id» válido.`);
-    if (!FLOW_NODE_TYPES.has(n.type as string)) fail(`${at} tiene un tipo que LumeNotes no reconoce.`);
+    const alias = NODE_ALIASES.get(n.type);
+    const nodeType = alias?.type ?? n.type;
+    if (!FLOW_NODE_TYPES.has(nodeType as string)) {
+      const name = typeof n.type === "string" && n.type ? ` («${n.type.slice(0, 40)}»)` : "";
+      fail(`${at} tiene un tipo que LumeNotes no reconoce${name}.`);
+    }
     if (!isObj(n.position) || !isNum(n.position.x) || !isNum(n.position.y)) fail(`${at} no tiene una posición (x, y) válida.`);
     if (types.has(n.id)) fail(`${at} repite el «id» de otro nodo.`);
     // Sólo los campos propios: atributos de React Flow como `parentId` o `style` podrían romper el lienzo.
-    const { id, type, position, data } = parseFlowNode({ ...n, data: isObj(n.data) ? n.data : {} })!;
+    const { id, type, position, data } = parseFlowNode({ ...n, type: nodeType, data: { ...(isObj(n.data) ? n.data : {}), ...(alias?.variant && { variant: alias.variant }) } })!;
     types.set(id, type);
     return { id, type, position, data };
   });
@@ -102,20 +132,22 @@ export async function readFlowFile(file: File) {
     if (!from || !to) return fail(`${at} apunta a un nodo que no existe.`);
     const id = isId(e.id) && !seen.has(e.id) ? e.id : uid();
     seen.add(id);
-    const kind = isObj(e.data) ? e.data.kind : e.kind;
+    const kind = EDGE_KINDS.get(isObj(e.data) ? e.data.kind : undefined) ?? EDGE_KINDS.get(e.kind);
+    // Sin tipo indicado: hacia una nota, el conector de notas de siempre; si no, lo que diga el estilo.
+    const inferred = from === "note" || to === "note" ? "note" : isDashed(e.style) ? "dashed" : "flow";
     return {
       id,
       source: e.source,
       target: e.target,
       ...(typeof e.label === "string" && e.label ? { label: e.label } : {}),
-      kind: kind === "note" || kind === "flow" ? kind : from === "note" || to === "note" ? "note" : "flow",
+      kind: kind ?? inferred,
     };
   });
 
   return {
     nodes,
     edges,
-    showTech: typeof raw.showTech === "boolean" ? raw.showTech : undefined,
+    showTech: parseShowTech(raw),
     viewport: parseViewport(raw.viewport),
   };
 }

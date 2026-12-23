@@ -125,7 +125,7 @@ function layout(flow: FlowData) {
       borderRadius: 7, offset: 12,
     });
     const label = clip(e.label ?? "");
-    return [{ id: e.id, path, lx, ly, label, negative: isNegativeExit(a.type, label) }];
+    return [{ id: e.id, path, lx, ly, label, dashed: e.kind === "dashed", negative: isNegativeExit(a.type, label) }];
   });
   const x0 = Math.min(...nodes.map((n) => n.rect.x)) - PAD;
   const y0 = Math.min(...nodes.map((n) => n.rect.y)) - PAD;
@@ -157,7 +157,7 @@ function Diagram({ flow, markerId }: { flow: FlowData; markerId: string }) {
       </defs>
       {d.edges.map((e) => {
         const c = e.negative ? "warn" : "ok";
-        return <path key={e.id} d={e.path} fill="none" stroke={`var(--${c})`} strokeWidth={1.5} markerEnd={`url(#${markerId}-${c})`} />;
+        return <path key={e.id} d={e.path} fill="none" stroke={`var(--${c})`} strokeWidth={1.5} strokeDasharray={e.dashed ? "7 5" : undefined} markerEnd={`url(#${markerId}-${c})`} />;
       })}
       {d.nodes.map(({ id, type, text, rect: r }) => {
         const cx = r.x + r.w / 2;
