@@ -154,7 +154,7 @@ function SectionRow({
         <button
           type="button"
           title="Más iconos"
-          onClick={(e) => setPicker(e.currentTarget)}
+          onClick={(e) => setPicker(picker ? null : e.currentTarget)}
           className="ml-0.5 grid size-8 place-items-center rounded-lg border border-line text-muted transition hover:text-fg"
         >
           <Plus size={15} />

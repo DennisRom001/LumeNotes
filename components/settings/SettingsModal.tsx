@@ -66,6 +66,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
 
       <div
         role="dialog"
+        data-popover-area
         aria-modal="true"
         aria-labelledby="settings-title"
         className="anim-pop relative flex h-[min(720px,90vh)] w-[min(940px,96vw)] flex-col overflow-hidden rounded-2xl border border-line bg-bg shadow-[var(--shadow-lg)]"
@@ -119,7 +120,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
           </div>
         </div>
 
-        <footer className="flex items-center justify-between gap-3 border-t border-line bg-surface px-7 py-4">
+        <footer data-popover-floor className="flex items-center justify-between gap-3 border-t border-line bg-surface px-7 py-4">
           <span className="text-[12.5px] text-muted">{dirty ? "Tienes cambios sin guardar" : "Sin cambios"}</span>
           <div className="flex gap-2.5">
             <button

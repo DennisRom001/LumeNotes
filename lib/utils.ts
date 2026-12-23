@@ -1,3 +1,10 @@
+import type { PaperColor, TagColor } from "./types";
+
+const PAPER_COLORS = new Set<unknown>(["yellow", "pink", "blue", "green", "purple", "gray"]);
+export const isPaperColor = (v: unknown): v is PaperColor => PAPER_COLORS.has(v);
+/** El valor acaba en un estilo CSS: sólo se admite un nombre conocido o `#rrggbb`. */
+export const isTagColor = (v: unknown): v is TagColor => isPaperColor(v) || (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v));
+
 export function uid(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
   return Math.random().toString(36).slice(2) + Date.now().toString(36);

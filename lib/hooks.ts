@@ -1,8 +1,9 @@
 import { useEffect, useEffectEvent, type RefObject } from "react";
 
-export function useClickOutside(ref: RefObject<HTMLElement | null>, onOutside: () => void, active = true) {
+export function useClickOutside(ref: RefObject<HTMLElement | null>, onOutside: () => void, active = true, ignore?: HTMLElement) {
   const handle = useEffectEvent((e: MouseEvent) => {
-    if (!ref.current?.contains(e.target as Node)) onOutside();
+    const t = e.target as Node;
+    if (!ref.current?.contains(t) && !ignore?.contains(t)) onOutside();
   });
   useEffect(() => {
     if (!active) return;

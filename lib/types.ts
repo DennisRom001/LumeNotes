@@ -4,6 +4,8 @@
 
 export type BlockType = "heading" | "note" | "links" | "todo" | "group" | "database" | "flow";
 export type PaperColor = "yellow" | "pink" | "blue" | "green" | "purple" | "gray";
+/** Color de etiqueta: uno con nombre o cualquier tono `#rrggbb`. */
+export type TagColor = PaperColor | `#${string}`;
 
 export interface LinkItem {
   id: string;
@@ -50,7 +52,7 @@ export interface DbRow {
   title: string;
   status: DbStatus;
   tag: string;
-  color: PaperColor;
+  color: TagColor;
   url: string;
   note: string;
 }

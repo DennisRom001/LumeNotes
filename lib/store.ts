@@ -6,7 +6,7 @@ import { BLOCK_SIZES, createBlock, createDefaultWorkspace, createEmptyFlow, crea
 import { ICONS } from "./icons";
 import type { Block, BlockType, FlowData, FlowEdge, FlowNode, Section, SectionKind, Settings, Workspace } from "./types";
 import { cloneSection } from "./sections";
-import { downloadFile, uid } from "./utils";
+import { isTagColor, downloadFile, uid } from "./utils";
 
 export const STORAGE_KEY = "lumenotes:workspace";
 
@@ -90,7 +90,11 @@ function parseBlockData(type: BlockType, raw: unknown): Block["data"] {
       priority === "high" || priority === "medium" ? { ...it, priority } : it,
     );
   }
-  if (type === "database") data.rows = listOf(src.rows, { id: "", title: "", status: "todo", tag: "", color: "blue", url: "", note: "" });
+  if (type === "database") {
+    data.rows = listOf(src.rows, { id: "", title: "", status: "todo", tag: "", color: "blue", url: "", note: "" }).map((r) =>
+      isTagColor(r.color) ? r : { ...r, color: "blue" },
+    );
+  }
   return data as unknown as Block["data"];
 }
 

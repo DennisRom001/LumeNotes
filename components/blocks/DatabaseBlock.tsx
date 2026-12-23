@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Columns3, ExternalLink, Plus, Table2, X } from "lucide-react";
+import { Check, Columns3, ExternalLink, Plus, Table2, X } from "lucide-react";
 import { useStore } from "@/lib/store";
-import type { BlockOf, DbRow, DbStatus, PaperColor } from "@/lib/types";
-import { cx, normalizeUrl, safeHref, uid } from "@/lib/utils";
+import type { BlockOf, DbRow, DbStatus } from "@/lib/types";
+import { cx, isPaperColor, normalizeUrl, safeHref, uid } from "@/lib/utils";
+import Popover from "../Popover";
 import BlockHeader from "./BlockHeader";
+import { DragHandle, useReorder } from "./reorder";
+import TagColorPicker from "./TagColorPicker";
 
 const STATUSES: { id: DbStatus; label: string; dot: string; pill: string }[] = [
   { id: "todo", label: "Pendiente", dot: "bg-zinc-400", pill: "bg-zinc-500/10 text-zinc-600 dark:text-zinc-300" },
@@ -13,7 +16,6 @@ const STATUSES: { id: DbStatus; label: string; dot: string; pill: string }[] = [
   { id: "done", label: "Listo", dot: "bg-emerald-600", pill: "bg-emerald-600/15 text-emerald-800 dark:text-emerald-300" },
 ];
 const statusOf = (id: DbStatus) => STATUSES.find((s) => s.id === id) ?? STATUSES[0];
-const COLORS: PaperColor[] = ["blue", "green", "purple", "pink", "yellow", "gray"];
 
 const newRow = (status: DbStatus = "todo"): DbRow => ({ id: uid(), title: "", status, tag: "", color: "blue", url: "", note: "" });
 
@@ -54,9 +56,9 @@ export default function DatabaseBlock({ block }: { block: BlockOf<"database"> })
         </div>
       </BlockHeader>
 
-      <div className="no-drag thin-scroll min-h-0 flex-1 overflow-auto p-3">
+      <div data-popover-area className="no-drag thin-scroll min-h-0 flex-1 overflow-auto p-3">
         {view === "table" ? (
-          <TableView rows={rows} patchRow={patchRow} removeRow={removeRow} addRow={() => setRows([...rows, newRow()])} />
+          <TableView rows={rows} setRows={setRows} patchRow={patchRow} removeRow={removeRow} addRow={() => setRows([...rows, newRow()])} />
         ) : (
           <KanbanView rows={rows} patchRow={patchRow} removeRow={removeRow} addRow={(st) => setRows([...rows, newRow(st)])} />
         )}
@@ -74,32 +76,88 @@ type ViewProps = {
 const cell = "w-full min-w-0 bg-transparent px-1.5 py-1 text-[13px] outline-none rounded-md focus:bg-surface-2/80 placeholder:text-muted/50";
 
 function StatusSelect({ value, onChange }: { value: DbStatus; onChange: (s: DbStatus) => void }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const st = statusOf(value);
+  const pill = "rounded-full px-2.5 py-0.5 text-left text-[12px] font-medium outline-none";
+
   return (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value as DbStatus)}
-      className={cx("cursor-pointer appearance-none rounded-full px-2.5 py-0.5 text-[12px] font-medium outline-none", st.pill)}
-    >
-      {STATUSES.map((s) => (
-        <option key={s.id} value={s.id}>
-          {s.label}
-        </option>
-      ))}
-    </select>
+    <>
+      <button
+        type="button"
+        title="Cambiar estado"
+        aria-haspopup="menu"
+        aria-expanded={!!anchor}
+        onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
+        className={cx(pill, "block w-[84px] max-w-full truncate focus-visible:ring-2 focus-visible:ring-accent/50", st.pill)}
+      >
+        {st.label}
+      </button>
+      {anchor && (
+        <Popover
+          anchor={anchor}
+          width={136}
+          height={108}
+          align="left"
+          onClose={() => setAnchor(null)}
+          role="menu"
+          aria-label="Estado"
+          className="flex flex-col gap-0.5 overflow-auto p-1.5"
+          onKeyDown={(e) => {
+            const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+            if (!step) return;
+            e.preventDefault();
+            const options = [...e.currentTarget.querySelectorAll("button")];
+            const i = options.indexOf(document.activeElement as HTMLButtonElement);
+            options[(i + step + options.length) % options.length].focus();
+          }}
+        >
+          {STATUSES.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={s.id === value}
+              autoFocus={s.id === value}
+              onClick={() => {
+                onChange(s.id);
+                setAnchor(null);
+                anchor.focus();
+              }}
+              className="flex h-[30px] shrink-0 items-center justify-between rounded-lg px-1.5 outline-none transition-colors hover:bg-surface-2 focus-visible:bg-surface-2"
+            >
+              <span className={cx(pill, "w-[84px]", s.pill)}>{s.label}</span>
+              {s.id === value && <Check size={14} className="text-accent" />}
+            </button>
+          ))}
+        </Popover>
+      )}
+    </>
   );
 }
 
 function TagEditor({ row, patchRow, compact }: { row: DbRow; patchRow: ViewProps["patchRow"]; compact?: boolean }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const named = isPaperColor(row.color);
+  const style = {
+    ...(!named && { "--tint": row.color, "--paper": `color-mix(in oklab, ${row.color} 12%, var(--surface))` }),
+    ...(compact && { background: "var(--paper)" }),
+  } as React.CSSProperties;
+
   return (
-    <span className={cx(`paper-${row.color} flex min-w-0 items-center gap-1.5 rounded-md`, compact && "px-1.5")} style={compact ? { background: "var(--paper)" } : undefined}>
+    <span className={cx("flex min-w-0 items-center gap-1.5 rounded-md", named && `paper-${row.color}`, compact && "px-1.5")} style={style}>
       <button
         type="button"
         title="Cambiar color"
-        onClick={() => patchRow(row.id, { color: COLORS[(COLORS.indexOf(row.color) + 1) % COLORS.length] })}
-        className="size-2.5 shrink-0 rounded-full transition-transform hover:scale-125"
+        aria-haspopup="dialog"
+        aria-expanded={!!anchor}
+        onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
+        // El ::before agranda la zona de clic sin agrandar el punto.
+        className="relative size-2.5 shrink-0 rounded-full transition-transform before:absolute before:-inset-1.5 before:content-[''] hover:scale-125"
         style={{ background: "var(--tint)" }}
       />
+      {anchor && (
+        <TagColorPicker anchor={anchor} value={row.color} onChange={(color) => patchRow(row.id, { color })} onClose={() => setAnchor(null)} />
+      )}
       <input
         value={row.tag}
         onChange={(e) => patchRow(row.id, { tag: e.target.value })}
@@ -129,9 +187,10 @@ function LinkCell({ row, patchRow }: { row: DbRow; patchRow: ViewProps["patchRow
   );
 }
 
-function TableView({ rows, patchRow, removeRow, addRow }: ViewProps & { addRow: () => void }) {
+function TableView({ rows, setRows, patchRow, removeRow, addRow }: ViewProps & { setRows: (next: DbRow[]) => void; addRow: () => void }) {
+  const reorder = useReorder(rows, setRows);
   return (
-    <table className="w-full table-fixed border-collapse text-left">
+    <table data-reorder className="w-full table-fixed border-collapse text-left">
       <colgroup>
         <col className="w-[28%]" />
         <col className="w-[104px]" />
@@ -149,9 +208,16 @@ function TableView({ rows, patchRow, removeRow, addRow }: ViewProps & { addRow: 
         </tr>
       </thead>
       <tbody>
-        {rows.map((r) => (
-          <tr key={r.id} className="group/row border-b border-line/70 last:border-0 hover:bg-surface-2/40">
-            <td><input value={r.title} onChange={(e) => patchRow(r.id, { title: e.target.value })} placeholder="Sin nombre" className={cx(cell, "font-medium")} /></td>
+        {reorder.items.map((r) => (
+          <tr
+            key={r.id}
+            data-reorder-id={r.id}
+            className={cx("group/row border-b border-line/70 last:border-0", reorder.draggingId === r.id ? "bg-accent-soft" : "hover:bg-surface-2/40")}
+          >
+            <td className="relative">
+              <DragHandle {...reorder.handle(r.id)} className="-left-3 group-hover/row:opacity-100" />
+              <input value={r.title} onChange={(e) => patchRow(r.id, { title: e.target.value })} placeholder="Sin nombre" className={cx(cell, "font-medium")} />
+            </td>
             <td className="px-1"><StatusSelect value={r.status} onChange={(status) => patchRow(r.id, { status })} /></td>
             <td className="px-1"><TagEditor row={r} patchRow={patchRow} /></td>
             <td><LinkCell row={r} patchRow={patchRow} /></td>
@@ -165,7 +231,7 @@ function TableView({ rows, patchRow, removeRow, addRow }: ViewProps & { addRow: 
         ))}
         <tr>
           <td colSpan={6}>
-            <button type="button" onClick={addRow} className="mt-1 flex w-full items-center gap-1.5 rounded-md px-1.5 py-1.5 text-[13px] text-muted transition hover:bg-surface-2 hover:text-fg">
+            <button type="button" data-popover-floor onClick={addRow} className="mt-1 flex w-full items-center gap-1.5 rounded-md px-1.5 py-1.5 text-[13px] text-muted transition hover:bg-surface-2 hover:text-fg">
               <Plus size={14} /> Nueva fila
             </button>
           </td>
@@ -184,6 +250,7 @@ function KanbanView({ rows, patchRow, removeRow, addRow }: ViewProps & { addRow:
         return (
           <div
             key={st.id}
+            data-popover-area
             onDragOver={(e) => {
               e.preventDefault();
               setOver(st.id);
@@ -228,7 +295,7 @@ function KanbanView({ rows, patchRow, removeRow, addRow }: ViewProps & { addRow:
                 </button>
               </div>
             ))}
-            <button type="button" onClick={() => addRow(st.id)} className="flex items-center gap-1 rounded-md px-1.5 py-1 text-[12px] text-muted transition hover:bg-surface hover:text-fg">
+            <button type="button" data-popover-floor onClick={() => addRow(st.id)} className="flex items-center gap-1 rounded-md px-1.5 py-1 text-[12px] text-muted transition hover:bg-surface hover:text-fg">
               <Plus size={13} /> Añadir
             </button>
           </div>

@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 import type { BlockOf, TodoItem, TodoPriority } from "@/lib/types";
 import { cx, uid } from "@/lib/utils";
 import BlockHeader from "./BlockHeader";
+import { DragHandle, useReorder } from "./reorder";
 
 const PRIORITY: Record<TodoPriority, { label: string; pill: string }> = {
   high: { label: "Alta", pill: "bg-red-500/15 text-red-800 dark:text-red-300" },
@@ -21,6 +22,7 @@ export default function TodoBlock({ block }: { block: BlockOf<"todo"> }) {
   const [focusId, setFocusId] = useState<string | null>(null);
   const done = items.filter((i) => i.done).length;
   const setItems = (next: TodoItem[]) => updateBlockData(block.id, { items: next });
+  const reorder = useReorder(items, setItems);
 
   useEffect(() => {
     if (!focusId) return;
@@ -55,9 +57,17 @@ export default function TodoBlock({ block }: { block: BlockOf<"todo"> }) {
         )}
       </BlockHeader>
 
-      <div className="thin-scroll flex-1 overflow-auto px-3 pt-2">
-        {items.map((it, i) => (
-          <div key={it.id} className="group/todo flex items-center gap-2.5 rounded-lg px-1.5 py-1 hover:bg-surface-2/70">
+      <div data-reorder className="thin-scroll flex-1 overflow-auto px-3 pt-2">
+        {reorder.items.map((it, i) => (
+          <div
+            key={it.id}
+            data-reorder-id={it.id}
+            className={cx(
+              "group/todo relative flex items-center gap-2.5 rounded-lg px-1.5 py-1",
+              reorder.draggingId === it.id ? "bg-accent-soft" : "hover:bg-surface-2/70",
+            )}
+          >
+            <DragHandle {...reorder.handle(it.id)} className="-left-2.5 group-hover/todo:opacity-100" />
             <button
               type="button"
               role="checkbox"
