@@ -1,6 +1,6 @@
 import { pageOrder } from "./sections";
 import type { Block, Section } from "./types";
-import { downloadFile, safeHref, sanitizeHtml, stripAccents } from "./utils";
+import { downloadFile, safeHref, sanitizeHtml, slugOf } from "./utils";
 
 const STATUS_LABEL: Record<string, string> = { todo: "Pendiente", doing: "En curso", done: "Listo" };
 
@@ -131,6 +131,5 @@ function sectionToMarkdown(sec: Section, sections: Section[]): string {
 }
 
 export function exportSectionMarkdown(sec: Section, sections: Section[]) {
-  const slug = stripAccents(sec.name).replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "seccion";
-  downloadFile(`${slug}.md`, sectionToMarkdown(sec, sections), "text/markdown");
+  downloadFile(`${slugOf(sec.name) || "seccion"}.md`, sectionToMarkdown(sec, sections), "text/markdown");
 }

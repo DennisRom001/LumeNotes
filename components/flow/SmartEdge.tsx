@@ -15,6 +15,13 @@ function rectOf(n: InternalNode): Rect {
   return { x, y, w: n.measured.width ?? 0, h: n.measured.height ?? 0 };
 }
 
+/** Lados y puntos por los que se unen dos nodos según su posición actual. */
+export function routeEdge(s: InternalNode, t: InternalNode, isNote: boolean) {
+  // Los rombos conservan sus puntas: sin enderezar.
+  const straighten = s.type !== "decision" && t.type !== "decision";
+  return connectRects(rectOf(s), rectOf(t), { preferHorizontal: isNote, straighten });
+}
+
 export default function SmartEdge({ id, source, target, label, data, selected }: EdgeProps<RFEdge>) {
   const s = useInternalNode(source);
   const t = useInternalNode(target);
@@ -23,9 +30,7 @@ export default function SmartEdge({ id, source, target, label, data, selected }:
   if (!s || !t) return null;
 
   const isNote = data?.kind === "note";
-  // Los rombos conservan sus puntas: sin enderezar.
-  const straighten = s.type !== "decision" && t.type !== "decision";
-  const { sa, ta, sp, tp } = connectRects(rectOf(s), rectOf(t), { preferHorizontal: isNote, straighten });
+  const { sa, ta, sp, tp } = routeEdge(s, t, isNote);
   const [path, lx, ly] = getSmoothStepPath({
     sourceX: sa.x, sourceY: sa.y, sourcePosition: sp,
     targetX: ta.x, targetY: ta.y, targetPosition: tp,

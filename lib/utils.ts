@@ -19,6 +19,11 @@ export function stripAccents(s: string): string {
   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
+/** Nombre de archivo limpio; vacío si el texto no tiene letras ni números. */
+export function slugOf(s: string): string {
+  return stripAccents(s).replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
+}
+
 export function downloadFile(filename: string, content: string, mime: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([content], { type: `${mime};charset=utf-8` }));

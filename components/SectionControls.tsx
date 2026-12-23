@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { CopyPlus, FileDown, FileText, LayoutDashboard, Lock, LockOpen, Minus, MoreHorizontal, Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CircleAlert, CircleCheck, CopyPlus, FileBraces, FileDown, FileUp, FileText, LayoutDashboard, Lock, LockOpen, Minus, MoreHorizontal, Plus, X } from "lucide-react";
+import { exportFlowJson, flowEditor, FlowFileError, readFlowFile } from "@/lib/flow-json";
 import { useClickOutside } from "@/lib/hooks";
 import { exportSectionMarkdown } from "@/lib/markdown";
 import { useActiveSection, useCanvasZoom, useStore } from "@/lib/store";
@@ -90,12 +91,55 @@ function ZoomControl() {
   );
 }
 
+type Notice = { ok: boolean; title: string; detail: string; undo?: () => void };
+
 function MoreMenu() {
   const section = useActiveSection();
   const [open, setOpen] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const ref = useRef<HTMLDivElement>(null);
 
   useClickOutside(ref, () => setOpen(false), open);
+
+  // El aviso y su "Deshacer" sólo valen para la sección en la que se importó.
+  useEffect(() => setNotice(null), [section.id]);
+  useEffect(() => {
+    if (!notice?.ok) return;
+    const t = window.setTimeout(() => setNotice(null), 10_000);
+    return () => window.clearTimeout(t);
+  }, [notice]);
+
+  const importFlow = async (file: File) => {
+    setNotice(null);
+    try {
+      const next = await readFlowFile(file);
+      const api = flowEditor.api;
+      // Se cambió de sección mientras se leía el archivo.
+      if (api?.sectionId !== section.id) return;
+      const previous = api.snapshot();
+      const stored = useStore.getState().sections.find((s) => s.id === section.id)?.flow;
+      try {
+        api.replace({ ...next, showTech: next.showTech ?? previous.showTech });
+      } catch {
+        if (stored) useStore.getState().updateFlow(section.id, stored);
+        throw new FlowFileError("No queda espacio en el almacenamiento del navegador.");
+      }
+      const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+      setNotice({
+        ok: true,
+        title: "Diagrama importado",
+        detail: `${count(next.nodes.length, "nodo", "nodos")} y ${count(next.edges.length, "conexión", "conexiones")}. Reemplaza al anterior.`,
+        undo: () => {
+          if (flowEditor.api?.sectionId === section.id) flowEditor.api.replace(previous);
+          setNotice(null);
+        },
+      });
+    } catch (e) {
+      const detail = e instanceof FlowFileError ? e.message : "No se pudo leer el archivo.";
+      setNotice({ ok: false, title: "No se importó el diagrama", detail: `${detail} Tu diagrama no ha cambiado.` });
+    }
+  };
 
   const item = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-surface-2";
   return (
@@ -134,6 +178,69 @@ function MoreMenu() {
             }}
           >
             <FileDown size={15} className="text-muted" /> Exportar a Markdown
+          </button>
+          {section.kind === "flow" && (
+            <>
+              <button
+                type="button"
+                className={item}
+                onClick={() => {
+                  if (flowEditor.api) exportFlowJson(section, flowEditor.api);
+                  setOpen(false);
+                }}
+              >
+                <FileBraces size={15} className="text-muted" /> Exportar a JSON
+              </button>
+              <button
+                type="button"
+                className={item}
+                onClick={() => {
+                  fileRef.current?.click();
+                  setOpen(false);
+                }}
+              >
+                <FileUp size={15} className="text-muted" />
+                <span>
+                  Importar desde JSON
+                  <span className="block text-[11.5px] text-muted">Reemplaza el diagrama actual</span>
+                </span>
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".json,application/json"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) importFlow(f);
+          e.target.value = "";
+        }}
+      />
+      {notice && !open && (
+        <div
+          role={notice.ok ? "status" : "alert"}
+          className="anim-pop absolute right-0 top-11 z-50 flex w-80 items-start gap-2.5 rounded-xl border border-line bg-surface p-3 text-[13px] shadow-[var(--shadow-lg)]"
+        >
+          {notice.ok ? (
+            <CircleCheck size={16} className="mt-0.5 shrink-0 text-[var(--ok)]" />
+          ) : (
+            <CircleAlert size={16} className="mt-0.5 shrink-0 text-red-500" />
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="font-medium">{notice.title}</p>
+            <p className="mt-0.5 text-[12.5px] text-muted">{notice.detail}</p>
+            {notice.undo && (
+              <button type="button" onClick={notice.undo} className="mt-1.5 text-[12.5px] font-medium text-accent hover:underline">
+                Deshacer
+              </button>
+            )}
+          </div>
+          <button type="button" aria-label="Cerrar aviso" onClick={() => setNotice(null)} className="text-muted hover:text-fg">
+            <X size={14} />
           </button>
         </div>
       )}

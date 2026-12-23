@@ -7,6 +7,7 @@ import {
   useReactFlow, useViewport, type Connection, type ReactFlowInstance,
 } from "@xyflow/react";
 import { Cable, Code2, Eye, Maximize, Minus, Plus, X } from "lucide-react";
+import { flowEditor, type EdgeSides, type FlowEditorApi, type FlowViewport } from "@/lib/flow-json";
 import { getIcon } from "@/lib/icons";
 import { useActiveSection, useSettings, useStore } from "@/lib/store";
 import type { FlowEdge, FlowNode, FlowNodeData, FlowNodeType, Section } from "@/lib/types";
@@ -14,7 +15,10 @@ import { cx, resolveDark, uid } from "@/lib/utils";
 import { Toggle } from "../settings/ui";
 import { FlowUIContext } from "./context";
 import { nodeTypes, type RFNode } from "./nodes";
-import { ArrowMarkers, edgeTypes, type RFEdge } from "./SmartEdge";
+import { ArrowMarkers, edgeTypes, routeEdge, type RFEdge } from "./SmartEdge";
+
+const MIN_ZOOM = 0.25;
+const MAX_ZOOM = 2;
 
 const toRFEdge = (e: FlowEdge): RFEdge => ({
   id: e.id,
@@ -24,6 +28,8 @@ const toRFEdge = (e: FlowEdge): RFEdge => ({
   label: e.label,
   data: { kind: e.kind ?? "flow" },
 });
+
+const fromRFNode = (n: RFNode): FlowNode => ({ id: n.id, type: n.type as FlowNodeType, position: n.position, data: n.data });
 
 const fromRFEdge = (e: RFEdge): FlowEdge => ({
   id: e.id,
@@ -62,7 +68,7 @@ function FlowEditor({ section }: { section: Section & { flow: NonNullable<Sectio
       pendingSave.current = null;
       updateFlow(section.id, {
         showTech,
-        nodes: nodes.map((n): FlowNode => ({ id: n.id, type: n.type as FlowNodeType, position: n.position, data: n.data })),
+        nodes: nodes.map(fromRFNode),
         edges: edges.map(fromRFEdge),
       });
     };
@@ -79,6 +85,48 @@ function FlowEditor({ section }: { section: Section & { flow: NonNullable<Sectio
       if (useStore.getState().epoch === mountEpoch) pendingSave.current?.();
     };
   }, []);
+
+  // Exportar e importar JSON desde el menú "…". Se registra en cada render para ver el estado actual.
+  const pendingView = useRef<{ viewport?: FlowViewport } | null>(null);
+  useEffect(() => {
+    const api: FlowEditorApi = {
+      sectionId: section.id,
+      snapshot: () => {
+        const sides: EdgeSides = {};
+        for (const e of edges) {
+          const s = rf.getInternalNode(e.source);
+          const t = rf.getInternalNode(e.target);
+          if (!s || !t) continue;
+          const { sp, tp } = routeEdge(s, t, e.data?.kind === "note");
+          sides[e.id] = { sourceHandle: sp, targetHandle: tp };
+        }
+        return { nodes: nodes.map(fromRFNode), edges: edges.map(fromRFEdge), showTech, viewport: rf.getViewport(), sides };
+      },
+      replace: ({ viewport, ...next }) => {
+        // Primero se guarda: si el almacenamiento falla, el diagrama en pantalla no cambia.
+        updateFlow(section.id, next);
+        setEditingId(null);
+        setConnect(null);
+        setNodes(next.nodes as RFNode[]);
+        setEdges(next.edges.map(toRFEdge));
+        setShowTech(next.showTech);
+        pendingView.current = { viewport };
+      },
+    };
+    flowEditor.api = api;
+    return () => {
+      if (flowEditor.api === api) flowEditor.api = null;
+    };
+  });
+
+  // La vista se restaura cuando React Flow ya tiene los nodos nuevos.
+  useEffect(() => {
+    const view = pendingView.current;
+    if (!view) return;
+    pendingView.current = null;
+    if (view.viewport) rf.setViewport({ ...view.viewport, zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.viewport.zoom)) });
+    else rf.fitView({ padding: "40px", maxZoom: 1 });
+  }, [nodes, rf]);
 
   // Vista para PMs: oculta las notas y sus conectores.
   const shownNodes = useMemo(() => nodes.map((n) => (n.type === "note" ? { ...n, hidden: !showTech } : n)), [nodes, showTech]);
@@ -215,8 +263,8 @@ function FlowEditor({ section }: { section: Section & { flow: NonNullable<Sectio
             snapGrid={[grid / 2, grid / 2]}
             deleteKeyCode={["Backspace", "Delete"]}
             zoomOnDoubleClick={false}
-            minZoom={0.25}
-            maxZoom={2}
+            minZoom={MIN_ZOOM}
+            maxZoom={MAX_ZOOM}
             fitView
             fitViewOptions={{ padding: "40px", maxZoom: 1 }}
             onInit={(inst: ReactFlowInstance<RFNode, RFEdge>) => inst.fitView({ padding: "40px", maxZoom: 1 })}

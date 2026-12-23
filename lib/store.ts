@@ -61,10 +61,10 @@ function maxZ(blocks: Block[]) {
 // Validación compartida por la importación y la rehidratación: debe ir antes del store,
 // porque persist llama a merge de forma síncrona al crearlo.
 const BLOCK_TYPES = new Set(["heading", "note", "links", "todo", "group", "database", "flow"]);
-const FLOW_NODE_TYPES = new Set(["terminal", "action", "decision", "note"]);
+export const FLOW_NODE_TYPES = new Set(["terminal", "action", "decision", "note"]);
 
 type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
+export const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 const num = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) ? v : d);
 
 // Cada campo conserva el valor importado sólo si es del mismo tipo que el valor por defecto.
@@ -98,7 +98,7 @@ function parseBlockData(type: BlockType, raw: unknown): Block["data"] {
   return data as unknown as Block["data"];
 }
 
-function parseFlowNode(n: unknown): FlowNode | null {
+export function parseFlowNode(n: unknown): FlowNode | null {
   if (!isObj(n) || typeof n.id !== "string" || !FLOW_NODE_TYPES.has(n.type as string) || !isObj(n.position) || !isObj(n.data)) return null;
   const d = n.data;
   return {
