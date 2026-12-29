@@ -11,7 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="https://lumenotes-nine.vercel.app/"><strong>🚀 Demo en vivo</strong></a>
+  <a href="https://lumenotes-nine.vercel.app/"><strong>🚀 Demo en vivo: lumenotes-nine.vercel.app</strong></a><br>
+  Desplegada en Vercel. Sin cuenta: tus notas se quedan en tu navegador.
 </p>
 
 ## Demo
@@ -135,7 +136,7 @@ npm start
 
 ### Vercel
 
-La instancia desplegada está en [lumenotes-nine.vercel.app](https://lumenotes-nine.vercel.app/). Para desplegar tu propia copia:
+La app está desplegada en Vercel, en [lumenotes-nine.vercel.app](https://lumenotes-nine.vercel.app/). Para desplegar tu propia copia:
 
 1. Sube el repositorio a GitHub.
 2. En [Vercel](https://vercel.com/new), importa el repositorio.
@@ -169,7 +170,7 @@ Por último, elige la rama `gh-pages` en **Settings → Pages**. Con `output: "e
 - **Si borras los datos del sitio, pierdes tu espacio.** Exporta una copia de vez en cuando.
 - Los navegadores limitan `localStorage`, normalmente a unos 5 MB por sitio.
 - Los datos no van cifrados: no guardes contraseñas ni otros secretos.
-- Para mostrar los favicons, el navegador los pide al servicio de Google, que así conoce **los dominios de tus enlaces**. No se envía nada más.
+- Para mostrar los favicons, el navegador los pide al servicio de Google, que así conoce **los dominios de tus enlaces**. Como en cualquier petición web, Google también ve tu dirección IP. Tus notas y los enlaces completos no se envían.
 
 **Para pasar tus datos a otro dispositivo o dirección:**
 
@@ -177,6 +178,17 @@ Por último, elige la rama `gh-pages` en **Settings → Pages**. Con `output: "e
 2. En el otro dispositivo, ve a la misma pestaña y elige **Importar JSON**.
 
 Importar **reemplaza** el espacio actual; no combina los dos.
+
+## Créditos / Código abierto
+
+LumeNotes se apoya en estos proyectos de código abierto, cada uno con su propia licencia:
+
+- [React](https://react.dev) y [Next.js](https://nextjs.org): interfaz y framework
+- [React Flow](https://reactflow.dev) (`@xyflow/react`): diagramas de flujo
+- [react-rnd](https://github.com/bokuweb/react-rnd) y [dnd kit](https://dndkit.com): mover, redimensionar y reordenar
+- [Zustand](https://zustand.docs.pmnd.rs): estado y persistencia local
+- [Tailwind CSS](https://tailwindcss.com): estilos
+- [Lucide](https://lucide.dev): iconos
 
 ## Licencia
 

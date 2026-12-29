@@ -11,7 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="https://lumenotes-nine.vercel.app/"><strong>🚀 Live Demo</strong></a>
+  <a href="https://lumenotes-nine.vercel.app/"><strong>🚀 Live Demo: lumenotes-nine.vercel.app</strong></a><br>
+  Deployed on Vercel. No account needed: your notes stay in your browser.
 </p>
 
 ## Demo
@@ -137,7 +138,7 @@ npm start
 
 ### Vercel
 
-The live instance runs at [lumenotes-nine.vercel.app](https://lumenotes-nine.vercel.app/). To deploy your own copy:
+The app is deployed on Vercel at [lumenotes-nine.vercel.app](https://lumenotes-nine.vercel.app/). To deploy your own copy:
 
 1. Push the repository to GitHub.
 2. In [Vercel](https://vercel.com/new), import the repository.
@@ -171,7 +172,7 @@ Finally, select the `gh-pages` branch in **Settings → Pages**. With `output: "
 - **Clearing the site's data deletes your workspace.** Export a backup regularly.
 - Browsers limit `localStorage`, usually to about 5 MB per site.
 - Data is not encrypted: do not store passwords or other secrets.
-- To show favicons, the browser asks Google's favicon service for them, which reveals **the domains of your links** to Google. Nothing else is sent.
+- To show favicons, the browser asks Google's favicon service for them, which reveals **the domains of your links** to Google. As with any web request, Google also sees your IP address. Your notes and the full links are not sent.
 
 **Moving to another device or address:**
 
@@ -179,6 +180,17 @@ Finally, select the `gh-pages` branch in **Settings → Pages**. With `output: "
 2. On the other device, go to the same tab and choose **Importar JSON**.
 
 Importing **replaces** the current workspace; it does not merge the two.
+
+## Credits / Open Source
+
+LumeNotes is built on these open-source projects, each under its own licence:
+
+- [React](https://react.dev) and [Next.js](https://nextjs.org): interface and framework
+- [React Flow](https://reactflow.dev) (`@xyflow/react`): flow diagrams
+- [react-rnd](https://github.com/bokuweb/react-rnd) and [dnd kit](https://dndkit.com): moving, resizing and reordering
+- [Zustand](https://zustand.docs.pmnd.rs): state and local persistence
+- [Tailwind CSS](https://tailwindcss.com): styling
+- [Lucide](https://lucide.dev): icons
 
 ## License
 

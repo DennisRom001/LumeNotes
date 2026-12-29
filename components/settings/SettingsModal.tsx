@@ -3,17 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Check, Database, Download, Grid3x3, HardDrive, LayoutList, Monitor, Moon, Palette, PanelLeft, RotateCcw, Sun,
-  Upload, X, FileDown, type LucideIcon,
+  ShieldCheck, Upload, X, FileDown, type LucideIcon,
 } from "lucide-react";
 import { ACCENTS } from "@/lib/defaults";
 import { exportWorkspace, parseWorkspace, STORAGE_KEY, useStore } from "@/lib/store";
 import type { AccentColor, CanvasBg, Section, Settings, ThemeMode } from "@/lib/types";
 import { exportSectionMarkdown } from "@/lib/markdown";
 import { cx } from "@/lib/utils";
+import PrivacyPanel from "./PrivacyPanel";
 import SectionsPanel from "./SectionsPanel";
 import { Card, Row, Segmented, Toggle } from "./ui";
 
-type Tab = "sections" | "appearance" | "pill" | "canvas" | "data";
+type Tab = "sections" | "appearance" | "pill" | "canvas" | "data" | "privacy";
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "sections", label: "Secciones", icon: LayoutList },
@@ -21,6 +22,7 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "pill", label: "Barra de navegación", icon: PanelLeft },
   { id: "canvas", label: "Lienzo", icon: Grid3x3 },
   { id: "data", label: "Datos", icon: Database },
+  { id: "privacy", label: "Privacidad y Acerca de", icon: ShieldCheck },
 ];
 
 export default function SettingsModal({ onClose }: { onClose: () => void }) {
@@ -90,7 +92,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
         </header>
 
         <div className="flex min-h-0 flex-1">
-          <nav className="hidden w-52 shrink-0 flex-col gap-0.5 border-r border-line bg-surface/60 p-3 md:flex">
+          <nav className="hidden w-56 shrink-0 flex-col gap-0.5 border-r border-line bg-surface/60 p-3 md:flex">
             {TABS.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -107,7 +109,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
           </nav>
 
           <div className="thin-scroll min-w-0 flex-1 overflow-y-auto p-6">
-            <div className="mb-4 md:hidden">
+            <div className="thin-scroll -mx-6 mb-4 overflow-x-auto px-6 md:hidden">
               <Segmented value={tab} onChange={setTab} options={TABS.map((t) => ({ value: t.id, label: t.label.split(" ")[0] }))} />
             </div>
             <div key={tab} className="space-y-4">
@@ -116,6 +118,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
               {tab === "pill" && <PillPanel settings={settings} set={set} />}
               {tab === "canvas" && <CanvasPanel settings={settings} set={set} />}
               {tab === "data" && <DataPanel onDone={() => close(false)} />}
+              {tab === "privacy" && <PrivacyPanel onOpenData={() => setTab("data")} />}
             </div>
           </div>
         </div>
